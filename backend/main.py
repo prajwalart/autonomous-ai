@@ -1,0 +1,96 @@
+from __future__ import annotations
+
+import os
+from contextlib import asynccontextmanager
+from typing import Any, Dict
+
+from dotenv import load_dotenv
+from fastapi import FastAPI, HTTPException, WebSocket, WebSocketDisconnect
+from fastapi.middleware.cors import CORSMiddleware
+
+from models import InjectEventRequest, OverrideOrderRequest, SOSTextRequest
+from simulation import SimulationEngine
+
+load_dotenv()
+
+DATABASE_URL = os.getenv("DATABASE_URL", "sqlite:///./aegis_flow.db")
+sim_engine = SimulationEngine(database_url=DATABASE_URL)
+
+
+@asynccontextmanager
+async def lifespan(app: FastAPI):
+    await sim_engine.start()
+    yield
+    await sim_engine.stop()
+
+
+app = FastAPI(
+    title="AEGIS-FLOW Autonomous Relief API",
+    version="1.0.0",
+    lifespan=lifespan,
+)
+
+app.add_middleware(
+    CORSMiddleware,
+    allow_origins=["*"],
+    allow_credentials=True,
+    allow_methods=["*"],
+    allow_headers=["*"],
+)
+
+
+@app.get("/api/health")
+async def health() -> Dict[str, Any]:
+    return {"status": "ok", "ai_mode": sim_engine.orchestrator.ai_mode}
+
+
+@app.get("/api/state")
+async def get_state() -> Dict[str, Any]:
+    return sim_engine.get_state_dict()
+
+
+@app.post("/api/inject-event")
+async def inject_event(req: InjectEventRequest) -> Dict[str, Any]:
+    valid = {"flash_flood_bellandur", "bridge_collapse_orr", "hospital_oxygen_sos", "reset"}
+    if req.event_type not in valid:
+        raise HTTPException(status_code=400, detail=f"Invalid event_type. Must be one of {sorted(valid)}")
+    return await sim_engine.inject_event(req.event_type)
+
+
+@app.post("/api/sos-text")
+async def ingest_sos_text(req: SOSTextRequest) -> Dict[str, Any]:
+    if not req.message or not req.message.strip():
+        raise HTTPException(status_code=400, detail="SOS message cannot be empty")
+    return await sim_engine.handle_sos_text(req.message.strip())
+
+
+@app.post("/api/approve-order/{order_id}")
+async def approve_or_override_order(order_id: str, req: OverrideOrderRequest | None = None) -> Dict[str, Any]:
+    action = req.action if req else "approve"
+    notes = req.notes if req else None
+    order = await sim_engine.handle_order_override(order_id, action, notes)
+    if not order:
+        raise HTTPException(status_code=404, detail="Order not found")
+    return {"status": "updated", "order": order.model_dump()}
+
+
+@app.websocket("/ws/live")
+async def websocket_live(websocket: WebSocket):
+    await websocket.accept()
+
+    async def send_payload(payload: Dict[str, Any]) -> None:
+        await websocket.send_json(payload)
+
+    sim_engine.register_ws_callback(send_payload)
+    try:
+        # Send immediate initial snapshot
+        await websocket.send_json({"type": "state_update", "state": sim_engine.get_state_dict()})
+        while True:
+            # Keep connection alive and handle optional client pings
+            data = await websocket.receive_text()
+            if data == "ping":
+                await websocket.send_json({"type": "pong"})
+    except WebSocketDisconnect:
+        pass
+    finally:
+        sim_engine.unregister_ws_callback(send_payload)
