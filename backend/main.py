@@ -2,11 +2,13 @@ from __future__ import annotations
 
 import os
 from contextlib import asynccontextmanager
+from pathlib import Path
 from typing import Any, Dict
 
 from dotenv import load_dotenv
 from fastapi import FastAPI, HTTPException, WebSocket, WebSocketDisconnect
 from fastapi.middleware.cors import CORSMiddleware
+from fastapi.staticfiles import StaticFiles
 
 from models import InjectEventRequest, OverrideOrderRequest, SOSTextRequest
 from simulation import SimulationEngine
@@ -94,3 +96,9 @@ async def websocket_live(websocket: WebSocket):
         pass
     finally:
         sim_engine.unregister_ws_callback(send_payload)
+
+
+# Serve built React frontend in single-container deployments (e.g. Cloud Run)
+FRONTEND_DIST = Path(__file__).resolve().parent.parent / "frontend" / "dist"
+if FRONTEND_DIST.exists():
+    app.mount("/", StaticFiles(directory=str(FRONTEND_DIST), html=True), name="frontend")
