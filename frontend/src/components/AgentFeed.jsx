@@ -43,7 +43,7 @@ export default function AgentFeed({ feed, sparklineData, onBroadcastSOS }) {
   };
 
   return (
-    <aside className="flex h-full flex-col overflow-hidden rounded-xl border border-slate-800/90 bg-[#0D1322]/95">
+    <aside className="flex h-full flex-col overflow-hidden rounded-2xl border border-slate-800/90 bg-[#0B1120]/90 shadow-[0_0_30px_rgba(0,0,0,0.45)] backdrop-blur-md">
       {/* Header */}
       <div className="flex items-center justify-between border-b border-slate-800 px-3 py-2">
         <div className="flex items-center gap-2">
@@ -143,14 +143,14 @@ export default function AgentFeed({ feed, sparklineData, onBroadcastSOS }) {
         {(feed || []).map((item) => (
           <div
             key={item.id}
-            className={`rounded-lg border p-2 transition-colors ${
+            className={`rounded-xl border border-l-2 p-2.5 transition-all ${
               item.severity === 'CRITICAL'
-                ? 'border-rose-500/40 bg-rose-950/25'
+                ? 'border-rose-500/35 border-l-rose-500 bg-rose-950/25'
                 : item.severity === 'WARNING'
-                ? 'border-amber-500/35 bg-amber-950/20'
+                ? 'border-amber-500/30 border-l-amber-400 bg-amber-950/20'
                 : item.severity === 'SUCCESS'
-                ? 'border-emerald-500/35 bg-emerald-950/15'
-                : 'border-slate-800 bg-slate-900/60'
+                ? 'border-emerald-500/30 border-l-emerald-400 bg-emerald-950/15'
+                : 'border-slate-800/90 border-l-cyan-500/60 bg-slate-900/55'
             }`}
           >
             <div className="mb-1 flex items-center justify-between gap-2">

@@ -43,7 +43,7 @@ export default function BottomDrawer({
   const [tab, setTab] = useState('orders');
 
   return (
-    <section className="flex h-full flex-col overflow-hidden rounded-xl border border-slate-800/90 bg-[#0D1322]/95">
+    <section className="flex h-full flex-col overflow-hidden rounded-2xl border border-slate-800/90 bg-[#0B1120]/90 shadow-[0_0_30px_rgba(0,0,0,0.45)] backdrop-blur-md">
       {/* Tabs Header */}
       <div className="flex items-center justify-between border-b border-slate-800 px-3 py-1.5">
         <div className="flex items-center gap-1.5">

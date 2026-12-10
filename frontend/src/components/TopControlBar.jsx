@@ -66,7 +66,7 @@ export default function TopControlBar({
   );
 
   return (
-    <header className="relative z-[600] shrink-0 border-b border-slate-800/90 bg-[#0D1322]/95 px-3 py-2 backdrop-blur-md">
+    <header className="relative z-[600] shrink-0 border-b border-cyan-500/20 bg-[#0A101E]/95 px-3.5 py-2 backdrop-blur-xl shadow-[0_4px_24px_rgba(0,0,0,0.4)]">
       <div className="flex flex-wrap items-center justify-between gap-2">
         {/* Brand + Live Weather + Connection */}
         <div className="flex items-center gap-2.5">

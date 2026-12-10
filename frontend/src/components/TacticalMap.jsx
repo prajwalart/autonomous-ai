@@ -58,25 +58,35 @@ export default function TacticalMap({ state }) {
 
   const hubIcon = useMemo(() => createHubIcon(), []);
 
+  const activeFleetCount = (state?.fleet || []).filter((v) => v.status !== 'IDLE').length;
+  const totalFleetCount = (state?.fleet || []).length;
+
   return (
-    <div className="relative h-full w-full overflow-hidden rounded-xl border border-slate-800/90 bg-[#070B14]">
+    <div className="relative h-full w-full overflow-hidden rounded-2xl border border-slate-800/90 bg-[#050811] shadow-[0_0_30px_rgba(0,0,0,0.5)]">
       {/* Map Legend Overlay */}
-      <div className="pointer-events-none absolute left-3 top-3 z-[500] flex flex-wrap gap-2 rounded-lg border border-slate-700/70 bg-[#0B0F19]/85 px-3 py-1.5 text-[11px] backdrop-blur-md">
-        <span className="flex items-center gap-1.5 text-sky-300">
-          <span className="h-2.5 w-2.5 rounded-sm bg-sky-500 border border-sky-300" /> Supply Hub
+      <div className="pointer-events-none absolute left-3 top-3 z-[500] flex flex-wrap gap-2.5 rounded-xl border border-slate-700/60 bg-[#090F1E]/85 px-3 py-1.5 text-[11px] backdrop-blur-md shadow-lg">
+        <span className="flex items-center gap-1.5 text-sky-300 font-medium">
+          <span className="h-2.5 w-2.5 rounded-sm bg-sky-500 border border-sky-300 shadow-[0_0_8px_#38BDF8]" /> Hub
         </span>
-        <span className="flex items-center gap-1.5 text-rose-300">
-          <span className="h-2.5 w-2.5 rounded-full bg-rose-500 border border-rose-300" /> Critical Camp/Hosp
+        <span className="flex items-center gap-1.5 text-rose-300 font-medium">
+          <span className="h-2.5 w-2.5 rounded-full bg-rose-500 border border-rose-300 shadow-[0_0_8px_#F43F5E]" /> Critical
         </span>
-        <span className="flex items-center gap-1.5 text-emerald-300">
-          <span className="h-2.5 w-2.5 rounded-full bg-emerald-500 border border-emerald-300" /> Active Vehicle
+        <span className="flex items-center gap-1.5 text-emerald-300 font-medium">
+          <span className="h-2.5 w-2.5 rounded-full bg-emerald-500 border border-emerald-300 shadow-[0_0_8px_#10B981]" /> Fleet
         </span>
-        <span className="flex items-center gap-1.5 text-purple-300">
-          <span className="h-2.5 w-2.5 rounded-full bg-purple-500 border border-purple-300" /> Med Drone
+        <span className="flex items-center gap-1.5 text-purple-300 font-medium">
+          <span className="h-2.5 w-2.5 rounded-full bg-purple-500 border border-purple-300 shadow-[0_0_8px_#A855F7]" /> Drone
         </span>
-        <span className="flex items-center gap-1.5 text-amber-300">
-          <span className="h-2.5 w-2.5 rounded-full bg-rose-500/40 border border-rose-500" /> Hazard Zone
+        <span className="flex items-center gap-1.5 text-amber-300 font-medium">
+          <span className="h-2.5 w-2.5 rounded-full bg-rose-500/40 border border-rose-500" /> Hazard
         </span>
+      </div>
+
+      {/* Top-Right Tactical HUD */}
+      <div className="pointer-events-none absolute right-3 top-3 z-[500] hidden sm:flex items-center gap-2 rounded-xl border border-cyan-500/25 bg-[#090F1E]/85 px-3 py-1.5 text-[10px] font-mono text-slate-300 backdrop-blur-md shadow-lg">
+        <span className="text-cyan-400 font-semibold">12.9716° N, 77.5946° E</span>
+        <span className="text-slate-600">|</span>
+        <span className="text-emerald-300 font-semibold">{activeFleetCount}/{totalFleetCount} UNITS ACTIVE</span>
       </div>
 
       <MapContainer
