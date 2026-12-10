@@ -179,27 +179,45 @@ export function createInitialLocalState() {
 }
 
 export function stepLocalState(prev) {
-  const next = structuredClone(prev);
-  next.fleet.forEach((v) => {
-    if ((v.status === 'IN_TRANSIT' || v.status === 'REROUTED') && v.route_coords.length > 1) {
-      const p = v.route_progress + 0.08;
-      if (p >= 1) {
-        v.route_progress = 0.05;
-        next.kpi.people_served += 120;
-        next.kpi.hours_saved = +(next.kpi.hours_saved + 0.6).toFixed(1);
-        next.kpi.stockouts_prevented += 1;
-      } else {
-        v.route_progress = +p.toFixed(2);
-      }
-      const segs = v.route_coords.length - 1;
-      const scaled = v.route_progress * segs;
-      const idx = Math.min(segs - 1, Math.floor(scaled));
-      const t = scaled - idx;
-      v.lat = +(v.route_coords[idx][0] + (v.route_coords[idx + 1][0] - v.route_coords[idx][0]) * t).toFixed(6);
-      v.lng = +(v.route_coords[idx][1] + (v.route_coords[idx + 1][1] - v.route_coords[idx][1]) * t).toFixed(6);
+  let peopleDelta = 0;
+  let hoursDelta = 0;
+  let stockoutsDelta = 0;
+
+  const fleet = prev.fleet.map((v) => {
+    if ((v.status !== 'IN_TRANSIT' && v.status !== 'REROUTED') || v.route_coords.length <= 1) {
+      return v;
     }
+    let route_progress = v.route_progress + 0.08;
+    if (route_progress >= 1) {
+      route_progress = 0.05;
+      peopleDelta += 120;
+      hoursDelta += 0.6;
+      stockoutsDelta += 1;
+    } else {
+      route_progress = +route_progress.toFixed(2);
+    }
+    const segs = v.route_coords.length - 1;
+    const scaled = route_progress * segs;
+    const idx = Math.min(segs - 1, Math.floor(scaled));
+    const t = scaled - idx;
+    const lat = +(v.route_coords[idx][0] + (v.route_coords[idx + 1][0] - v.route_coords[idx][0]) * t).toFixed(6);
+    const lng = +(v.route_coords[idx][1] + (v.route_coords[idx + 1][1] - v.route_coords[idx][1]) * t).toFixed(6);
+    return { ...v, route_progress, lat, lng };
   });
-  return next;
+
+  if (peopleDelta === 0) {
+    return { ...prev, fleet };
+  }
+  return {
+    ...prev,
+    fleet,
+    kpi: {
+      ...prev.kpi,
+      people_served: prev.kpi.people_served + peopleDelta,
+      hours_saved: +(prev.kpi.hours_saved + hoursDelta).toFixed(1),
+      stockouts_prevented: prev.kpi.stockouts_prevented + stockoutsDelta,
+    },
+  };
 }
 
 export function applyLocalEvent(prev, eventType) {

@@ -51,6 +51,12 @@ class GraphEngine:
 
     def apply_hazard_zones(self, hazards: List[HazardZone]) -> List[str]:
         """Update edge statuses based on active hazard polygons/radii. Returns newly affected edge IDs."""
+        if not hazards:
+            changed = [e.id for e in self.edges.values() if e.status != EdgeStatus.OPEN]
+            if changed:
+                self.reset_edges()
+            return []
+
         newly_affected: List[str] = []
         for edge in self.edges.values():
             u = self.nodes[edge.source]
@@ -113,30 +119,27 @@ class GraphEngine:
                 "edge_ids": [],
             }
 
-        def weight_fn(u: str, v: str, data: dict) -> Optional[float]:
+        def edge_filter(u: str, v: str) -> bool:
+            data = self.graph.get_edge_data(u, v) or {}
+            status = data.get("status", EdgeStatus.OPEN)
+            if status == EdgeStatus.BLOCKED:
+                return False
+            if status == EdgeStatus.HIGH_RISK and not vehicle.flood_clearance:
+                return False
+            return True
+
+        def weight_fn(u: str, v: str, data: dict) -> float:
             status = data.get("status", EdgeStatus.OPEN)
             dist = data.get("distance_km", 1.0)
             vuln = data.get("flood_vulnerability", 0.2)
-
-            if status == EdgeStatus.BLOCKED:
-                return None  # Impassable
             if status == EdgeStatus.HIGH_RISK:
-                if not vehicle.flood_clearance:
-                    return None  # Rapid vans cannot traverse flooded roads
                 return dist * (2.6 + vuln * 2.0)
             return dist * (1.0 + vuln * 0.25)
 
-        # Build filtered subgraph for Dijkstra
-        sub = nx.Graph()
-        for nid in self.graph.nodes:
-            sub.add_node(nid)
-        for u, v, data in self.graph.edges(data=True):
-            w = weight_fn(u, v, data)
-            if w is not None:
-                sub.add_edge(u, v, weight=w, **data)
+        sub = nx.subgraph_view(self.graph, filter_edge=edge_filter)
 
         try:
-            path_nodes = nx.shortest_path(sub, source=start_node, target=end_node, weight="weight")
+            path_nodes = nx.shortest_path(sub, source=start_node, target=end_node, weight=weight_fn)
         except (nx.NetworkXNoPath, nx.NodeNotFound):
             return None
 

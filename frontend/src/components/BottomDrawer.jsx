@@ -47,6 +47,7 @@ function BottomDrawer({
       aria-label="Operations and Telemetry Drawer"
       className="flex h-full flex-col overflow-hidden rounded-xl border border-slate-800 bg-[#0F1623]"
     >
+      <h2 className="sr-only">Operations and Telemetry</h2>
       {/* Tabs Header */}
       <div className="flex items-center justify-between border-b border-slate-800 px-3 py-1.5">
         <div role="tablist" aria-label="Operations Drawer Views" className="flex items-center gap-1.5">
@@ -203,7 +204,7 @@ function BottomDrawer({
                   Red Line = 0h Stockout
                 </span>
               </div>
-              <div className="flex-1 min-h-0">
+              <div className="flex-1 min-h-0" role="img" aria-label="Critical stock runway hours remaining chart">
                 <ResponsiveContainer width="100%" height="100%">
                   <AreaChart data={analyticsHistory || []} margin={{ top: 4, right: 8, left: -22, bottom: 0 }}>
                     <defs>
@@ -248,7 +249,7 @@ function BottomDrawer({
                   Lower = Faster Relief
                 </span>
               </div>
-              <div className="flex-1 min-h-0">
+              <div className="flex-1 min-h-0" role="img" aria-label="AI dynamic routing versus static baseline ETA chart">
                 <ResponsiveContainer width="100%" height="100%">
                   <LineChart data={analyticsHistory || []} margin={{ top: 4, right: 8, left: -22, bottom: 0 }}>
                     <CartesianGrid strokeDasharray="3 3" stroke="#1E293B" />

@@ -12,7 +12,6 @@ from models import (
     AgentMessage,
     AgentName,
     DispatchOrder,
-    EdgeStatus,
     FleetUnit,
     HazardZone,
     OrderStatus,
@@ -20,7 +19,6 @@ from models import (
     StockLevels,
     SupplyHub,
     TradeoffScore,
-    VehicleStatus,
     VehicleType,
 )
 from graph_engine import GraphEngine
@@ -67,7 +65,8 @@ class MultiAgentOrchestrator:
 
     async def parse_sos_text(self, message: str, nodes: Dict[str, Any]) -> Dict[str, Any]:
         """Parse free-text field responder SOS using Gemini 2.5 Flash or deterministic landmark/SKU fallback."""
-        text_lower = message.lower()
+        sanitized = re.sub(r"[<>\x00-\x1f\x7f]", "", message).strip()
+        text_lower = sanitized.lower()
 
         # Deterministic landmark lookup around Bengaluru
         landmarks = [
@@ -83,7 +82,7 @@ class MultiAgentOrchestrator:
             ("jayanagar", "Jayanagar SOS Sector", 12.9250, 77.5938, "N24", "sos", 80.0),
         ]
 
-        nums = [int(n) for n in re.findall(r"\b(\d+)\b", message)]
+        nums = [int(n) for n in re.findall(r"\b(\d+)\b", sanitized)]
         pop = next((n for n in nums if 50 <= n <= 5000), 320)
 
         name = "Bengaluru Field SOS"

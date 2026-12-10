@@ -169,7 +169,7 @@ function TacticalMap({ state }) {
 
         {/* Supply Hubs */}
         {(state?.hubs || []).map((hub) => (
-          <Marker key={hub.id} position={[hub.lat, hub.lng]} icon={hubIcon}>
+          <Marker key={hub.id} position={[hub.lat, hub.lng]} icon={hubIcon} title={hub.name}>
             <Popup>
               <div className="text-xs space-y-1 min-w-[180px]">
                 <div className="font-bold text-sky-400">{hub.name}</div>
@@ -191,6 +191,7 @@ function TacticalMap({ state }) {
             key={camp.id}
             position={[camp.lat, camp.lng]}
             icon={createCampIcon(camp.urgency_score, camp.camp_type)}
+            title={camp.name}
           >
             <Popup>
               <div className="text-xs space-y-1 min-w-[195px]">
@@ -213,7 +214,7 @@ function TacticalMap({ state }) {
 
         {/* Fleet Units */}
         {(state?.fleet || []).map((v) => (
-          <Marker key={v.id} position={[v.lat, v.lng]} icon={createVehicleIcon(v)}>
+          <Marker key={v.id} position={[v.lat, v.lng]} icon={createVehicleIcon(v)} title={v.name}>
             <Popup>
               <div className="text-xs space-y-1 min-w-[190px]">
                 <div className="font-bold text-emerald-400">{v.name}</div>

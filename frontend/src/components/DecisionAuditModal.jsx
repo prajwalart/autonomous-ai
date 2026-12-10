@@ -1,9 +1,12 @@
-import React, { useEffect } from 'react';
+import React, { useEffect, useRef } from 'react';
 import { BrainCircuit, CheckCircle2, ShieldAlert, X } from 'lucide-react';
 
 export default function DecisionAuditModal({ order, onClose, onApproveOrder }) {
+  const closeBtnRef = useRef(null);
+
   useEffect(() => {
     if (!order) return;
+    closeBtnRef.current?.focus();
     const handleKeyDown = (e) => {
       if (e.key === 'Escape') onClose();
     };
@@ -44,6 +47,7 @@ export default function DecisionAuditModal({ order, onClose, onApproveOrder }) {
             </div>
           </div>
           <button
+            ref={closeBtnRef}
             onClick={onClose}
             aria-label="Close Decision Audit Modal"
             className="rounded-lg p-1.5 text-slate-400 hover:bg-slate-800 hover:text-white cursor-pointer"

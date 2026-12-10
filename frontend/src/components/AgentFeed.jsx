@@ -68,7 +68,7 @@ function AgentFeed({ feed, sparklineData, onBroadcastSOS }) {
             <Siren className="h-3 w-3" />
             Field SOS Dispatch Input
           </span>
-          <span className="text-slate-500">NLP Triage</span>
+          <span className="text-slate-300">NLP Triage</span>
         </div>
         <form onSubmit={handleSend} className="flex gap-1.5" aria-label="Broadcast Field SOS Form">
           <label htmlFor="sos-dispatch-input" className="sr-only">
@@ -115,7 +115,7 @@ function AgentFeed({ feed, sparklineData, onBroadcastSOS }) {
             {sparklineData?.length ? `${sparklineData[sparklineData.length - 1].avgPct}%` : '—'}
           </span>
         </div>
-        <div className="h-11 w-full">
+        <div className="h-11 w-full" role="img" aria-label="Camp supply resilience percentage sparkline">
           <ResponsiveContainer width="100%" height="100%">
             <AreaChart data={sparklineData || []}>
               <defs>
@@ -175,7 +175,7 @@ function AgentFeed({ feed, sparklineData, onBroadcastSOS }) {
                 <Bot className="h-2.5 w-2.5" />
                 {item.agent}
               </span>
-              <span className="text-[10px] text-slate-500">{item.timestamp}</span>
+              <span className="text-[10px] text-slate-400">{item.timestamp}</span>
             </div>
             <p className="leading-relaxed text-slate-200">{item.message}</p>
           </div>

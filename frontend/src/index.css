@@ -90,3 +90,10 @@
 .camp-pulse-critical {
   animation: pulseRing 1.6s infinite;
 }
+
+@media (prefers-reduced-motion: reduce) {
+  .camp-pulse-critical,
+  .animate-pulse {
+    animation: none !important;
+  }
+}
