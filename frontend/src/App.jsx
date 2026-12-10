@@ -177,6 +177,12 @@ export default function App() {
 
   return (
     <div className="flex h-screen w-screen flex-col overflow-hidden bg-[#0B0F19] text-slate-100">
+      <a
+        href="#main-command-center"
+        className="sr-only focus:not-sr-only focus:fixed focus:left-3 focus:top-3 focus:z-[2000] focus:rounded-lg focus:bg-cyan-500 focus:px-3 focus:py-1.5 focus:text-xs focus:font-bold focus:text-slate-950"
+      >
+        Skip to main command center
+      </a>
       {/* 1. Top KPI & Chaos Control Bar */}
       <TopControlBar
         kpi={state?.kpi}
@@ -190,7 +196,11 @@ export default function App() {
       />
 
       {/* Main Tactical Grid: Center Map + Right Agent Feed + Bottom Drawer */}
-      <main className="flex flex-1 flex-col gap-2 overflow-hidden p-2">
+      <main
+        id="main-command-center"
+        aria-label="AEGIS-FLOW Command Center Workspace"
+        className="flex flex-1 flex-col gap-2 overflow-hidden p-2"
+      >
         <div className="grid flex-1 min-h-0 grid-cols-1 gap-2 lg:grid-cols-12">
           {/* 2. Center Interactive Tactical Map */}
           <div className="lg:col-span-8 xl:col-span-9 min-h-[260px]">

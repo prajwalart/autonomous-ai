@@ -110,7 +110,35 @@ def test_api_end_to_end_lifecycle():
         assert sos_data["status"] == "dispatched"
         assert "Victoria" in sos_data["sos_camp"]["name"]
 
-        # 5. Reset simulation
+        # 5. Test bridge collapse & hospital oxygen SOS
+        r_orr = client.post("/api/inject-event", json={"event_type": "bridge_collapse_orr"})
+        assert r_orr.status_code == 200
+        r_oxy = client.post("/api/inject-event", json={"event_type": "hospital_oxygen_sos"})
+        assert r_oxy.status_code == 200
+
+        # 6. Test Human-in-the-Loop order approval & override
+        orders = client.get("/api/state").json()["orders"]
+        assert len(orders) >= 1
+        first_id = orders[0]["id"]
+        r_approve = client.post(f"/api/approve-order/{first_id}", json={"action": "approve"})
+        assert r_approve.status_code == 200
+        assert r_approve.json()["order"]["human_approved"] is True
+
+        # 7. Test security headers & input validation
+        assert r_health.headers.get("X-Content-Type-Options") == "nosniff"
+        assert r_health.headers.get("X-Frame-Options") == "DENY"
+        r_bad_sos = client.post("/api/sos-text", json={"message": ""})
+        assert r_bad_sos.status_code == 422
+        r_bad_evt = client.post("/api/inject-event", json={"event_type": "unknown_event"})
+        assert r_bad_evt.status_code == 422
+
+        # 8. Test WebSocket /ws/live initial snapshot
+        with client.websocket_connect("/ws/live") as ws:
+            payload = ws.receive_json()
+            assert payload["type"] == "state_update"
+            assert "kpi" in payload["state"]
+
+        # 9. Reset simulation
         r_reset = client.post("/api/inject-event", json={"event_type": "reset"})
         assert r_reset.status_code == 200
         assert client.get("/api/state").json()["kpi"]["active_disasters"] == 0

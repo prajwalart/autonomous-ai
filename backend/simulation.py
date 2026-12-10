@@ -1,10 +1,9 @@
 from __future__ import annotations
 
 import asyncio
-import json
+import logging
 import math
 import uuid
-from datetime import datetime, timezone
 from typing import Any, Callable, Coroutine, Dict, List, Optional, Tuple
 
 from models import (
@@ -35,6 +34,9 @@ from seed_data import (
 )
 from graph_engine import GraphEngine, fetch_bengaluru_weather
 from agents import MultiAgentOrchestrator, now_iso
+
+
+logger = logging.getLogger("aegis_flow.simulation")
 
 
 def make_circle_polygon(lat: float, lng: float, radius_m: float, points: int = 20) -> List[List[float]]:
@@ -171,8 +173,8 @@ class SimulationEngine:
                 db.add(AgentThoughtDB(id=m.id, agent=m.agent.value, message=m.message, severity=m.severity))
             db.commit()
             db.close()
-        except Exception:
-            pass
+        except Exception as exc:
+            logger.warning("Failed to persist agent thoughts: %s", exc)
 
     def _persist_order(self, order: DispatchOrder) -> None:
         try:
@@ -200,8 +202,8 @@ class SimulationEngine:
                 )
             db.commit()
             db.close()
-        except Exception:
-            pass
+        except Exception as exc:
+            logger.warning("Failed to persist dispatch order: %s", exc)
 
     def get_state_dict(self) -> Dict[str, Any]:
         return {
@@ -241,8 +243,8 @@ class SimulationEngine:
                 await self.step_simulation()
             except asyncio.CancelledError:
                 break
-            except Exception as e:
-                print(f"[SimulationEngine] Loop error: {e}")
+            except Exception as exc:
+                logger.exception("Simulation loop tick error: %s", exc)
 
     async def step_simulation(self) -> None:
         self.tick_count += 1

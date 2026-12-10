@@ -1,4 +1,4 @@
-import React, { useEffect, useRef, useState } from 'react';
+import React, { memo, useEffect, useRef, useState } from 'react';
 import { Bot, Cpu, Radio, Send, Siren } from 'lucide-react';
 import { Area, AreaChart, ResponsiveContainer, Tooltip } from 'recharts';
 
@@ -21,7 +21,7 @@ const SOS_PRESETS = [
   },
 ];
 
-export default function AgentFeed({ feed, sparklineData, onBroadcastSOS }) {
+function AgentFeed({ feed, sparklineData, onBroadcastSOS }) {
   const endRef = useRef(null);
   const [sosInput, setSosInput] = useState('');
   const [sending, setSending] = useState(false);
@@ -43,7 +43,10 @@ export default function AgentFeed({ feed, sparklineData, onBroadcastSOS }) {
   };
 
   return (
-    <aside className="flex h-full flex-col overflow-hidden rounded-2xl border border-slate-800/90 bg-[#0B1120]/90 shadow-[0_0_30px_rgba(0,0,0,0.45)] backdrop-blur-md">
+    <aside
+      aria-label="Multi-Agent Neural Feed and Field SOS Dispatch"
+      className="flex h-full flex-col overflow-hidden rounded-2xl border border-slate-800/90 bg-[#0B1120]/90 shadow-[0_0_30px_rgba(0,0,0,0.45)] backdrop-blur-md"
+    >
       {/* Header */}
       <div className="flex items-center justify-between border-b border-slate-800 px-3 py-2">
         <div className="flex items-center gap-2">
@@ -67,20 +70,25 @@ export default function AgentFeed({ feed, sparklineData, onBroadcastSOS }) {
           </span>
           <span className="text-slate-500">NLP Triage</span>
         </div>
-        <form onSubmit={handleSend} className="flex gap-1.5">
+        <form onSubmit={handleSend} className="flex gap-1.5" aria-label="Broadcast Field SOS Form">
+          <label htmlFor="sos-dispatch-input" className="sr-only">
+            Field responder SOS message
+          </label>
           <input
+            id="sos-dispatch-input"
             type="text"
             value={sosInput}
             onChange={(e) => setSosInput(e.target.value)}
             placeholder="Paste field responder SOS message..."
-            className="flex-1 min-w-0 rounded-md border border-slate-700 bg-slate-900/90 px-2 py-1 text-[11px] text-slate-100 placeholder:text-slate-500 focus:border-cyan-500 focus:outline-none"
+            className="flex-1 min-w-0 rounded-md border border-slate-700 bg-slate-900/90 px-2 py-1 text-[11px] text-slate-100 placeholder:text-slate-400 focus:border-cyan-500 focus:outline-none"
           />
           <button
             type="submit"
             disabled={!sosInput.trim() || sending}
+            aria-label="Broadcast SOS Message"
             className="flex shrink-0 items-center gap-1 rounded-md bg-rose-500/20 border border-rose-500/45 px-2 py-1 text-[11px] font-semibold text-rose-200 hover:bg-rose-500/30 disabled:opacity-40 cursor-pointer"
           >
-            <Send className="h-3 w-3" />
+            <Send className="h-3 w-3" aria-hidden="true" />
             Broadcast SOS
           </button>
         </form>
@@ -139,7 +147,12 @@ export default function AgentFeed({ feed, sparklineData, onBroadcastSOS }) {
       </div>
 
       {/* Live Terminal Feed */}
-      <div className="flex-1 space-y-2 overflow-y-auto p-2.5 font-mono text-[11px]">
+      <div
+        role="log"
+        aria-live="polite"
+        aria-label="Live Multi-Agent Reasoning Log"
+        className="flex-1 space-y-2 overflow-y-auto p-2.5 font-mono text-[11px]"
+      >
         {(feed || []).map((item) => (
           <div
             key={item.id}
@@ -172,3 +185,5 @@ export default function AgentFeed({ feed, sparklineData, onBroadcastSOS }) {
     </aside>
   );
 }
+
+export default memo(AgentFeed);

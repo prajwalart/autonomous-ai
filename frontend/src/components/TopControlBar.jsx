@@ -1,4 +1,4 @@
-import React, { useState } from 'react';
+import React, { memo, useEffect, useState } from 'react';
 import {
   AlertTriangle,
   CloudRain,
@@ -17,7 +17,7 @@ import {
   Zap,
 } from 'lucide-react';
 
-export default function TopControlBar({
+function TopControlBar({
   kpi,
   weather,
   wsConnected,
@@ -28,6 +28,15 @@ export default function TopControlBar({
   onToggleDemoAutoPlay,
 }) {
   const [showImpactBreakdown, setShowImpactBreakdown] = useState(false);
+
+  useEffect(() => {
+    if (!showImpactBreakdown) return;
+    const onKey = (e) => {
+      if (e.key === 'Escape') setShowImpactBreakdown(false);
+    };
+    window.addEventListener('keydown', onKey);
+    return () => window.removeEventListener('keydown', onKey);
+  }, [showImpactBreakdown]);
 
   const kpis = [
     {
@@ -66,7 +75,10 @@ export default function TopControlBar({
   );
 
   return (
-    <header className="relative z-[600] shrink-0 border-b border-cyan-500/20 bg-[#0A101E]/95 px-3.5 py-2 backdrop-blur-xl shadow-[0_4px_24px_rgba(0,0,0,0.4)]">
+    <header
+      aria-label="AEGIS-FLOW Mission Control Header"
+      className="relative z-[600] shrink-0 border-b border-cyan-500/20 bg-[#0A101E]/95 px-3.5 py-2 backdrop-blur-xl shadow-[0_4px_24px_rgba(0,0,0,0.4)]"
+    >
       <div className="flex flex-wrap items-center justify-between gap-2">
         {/* Brand + Live Weather + Connection */}
         <div className="flex items-center gap-2.5">
@@ -115,7 +127,11 @@ export default function TopControlBar({
           {/* AI vs. Manual Dispatch Impact Comparison Pill */}
           <div className="relative">
             <button
+              type="button"
               onClick={() => setShowImpactBreakdown((v) => !v)}
+              aria-expanded={showImpactBreakdown}
+              aria-controls="impact-breakdown-popover"
+              aria-label="Toggle AI versus Manual Dispatch Impact Breakdown"
               className="flex items-center gap-2 rounded-lg border border-violet-500/45 bg-gradient-to-r from-violet-500/15 to-cyan-500/15 px-2.5 py-1 text-left transition hover:border-violet-400/70 cursor-pointer"
               title="Click for AI vs Manual Dispatch breakdown"
             >
@@ -135,7 +151,12 @@ export default function TopControlBar({
             </button>
 
             {showImpactBreakdown && (
-              <div className="absolute right-0 top-11 z-[1100] w-80 rounded-xl border border-violet-500/40 bg-[#0D1322] p-3.5 shadow-2xl">
+              <div
+                id="impact-breakdown-popover"
+                role="region"
+                aria-label="AI vs Static Dispatch Impact Breakdown"
+                className="absolute right-0 top-11 z-[1100] w-80 rounded-xl border border-violet-500/40 bg-[#0D1322] p-3.5 shadow-2xl"
+              >
                 <div className="flex items-center justify-between border-b border-slate-800 pb-2 mb-2">
                   <span className="text-xs font-bold text-violet-300 flex items-center gap-1.5">
                     <ShieldCheck className="h-4 w-4 text-emerald-400" />
@@ -198,7 +219,10 @@ export default function TopControlBar({
             Reset
           </button>
           <button
+            type="button"
             onClick={onToggleDemoAutoPlay}
+            aria-pressed={demoAutoPlay}
+            aria-label={demoAutoPlay ? 'Stop Demo Auto-Play' : 'Start 45-second Demo Auto-Play'}
             className={`flex items-center gap-1 rounded-md border px-2 py-1.5 text-[11px] font-semibold transition active:scale-95 cursor-pointer ${
               demoAutoPlay
                 ? 'border-emerald-400/60 bg-emerald-500/20 text-emerald-200 shadow-[0_0_12px_rgba(16,185,129,0.25)]'
@@ -208,12 +232,12 @@ export default function TopControlBar({
           >
             {demoAutoPlay ? (
               <>
-                <Square className="h-3 w-3 fill-emerald-300 text-emerald-300" />
+                <Square className="h-3 w-3 fill-emerald-300 text-emerald-300" aria-hidden="true" />
                 Auto-Play ({45 - demoElapsed}s)
               </>
             ) : (
               <>
-                <Play className="h-3 w-3 fill-cyan-300 text-cyan-300" />
+                <Play className="h-3 w-3 fill-cyan-300 text-cyan-300" aria-hidden="true" />
                 Demo Auto-Play
               </>
             )}
@@ -223,3 +247,5 @@ export default function TopControlBar({
     </header>
   );
 }
+
+export default memo(TopControlBar);

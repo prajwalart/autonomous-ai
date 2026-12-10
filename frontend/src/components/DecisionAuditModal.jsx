@@ -1,7 +1,16 @@
-import React from 'react';
+import React, { useEffect } from 'react';
 import { BrainCircuit, CheckCircle2, ShieldAlert, X } from 'lucide-react';
 
 export default function DecisionAuditModal({ order, onClose, onApproveOrder }) {
+  useEffect(() => {
+    if (!order) return;
+    const handleKeyDown = (e) => {
+      if (e.key === 'Escape') onClose();
+    };
+    window.addEventListener('keydown', handleKeyDown);
+    return () => window.removeEventListener('keydown', handleKeyDown);
+  }, [order, onClose]);
+
   if (!order) return null;
 
   const t = order.tradeoff || {};
@@ -13,15 +22,20 @@ export default function DecisionAuditModal({ order, onClose, onApproveOrder }) {
   ];
 
   return (
-    <div className="fixed inset-0 z-[1000] flex items-center justify-center bg-black/70 p-4 backdrop-blur-sm">
+    <div
+      className="fixed inset-0 z-[1000] flex items-center justify-center bg-black/75 p-4 backdrop-blur-sm"
+      role="dialog"
+      aria-modal="true"
+      aria-labelledby="audit-modal-title"
+    >
       <div className="w-full max-w-xl rounded-2xl border border-slate-700 bg-[#0D1322] p-5 shadow-2xl">
         <div className="flex items-start justify-between border-b border-slate-800 pb-3">
           <div className="flex items-center gap-2.5">
             <div className="flex h-9 w-9 items-center justify-center rounded-lg bg-violet-500/20 border border-violet-500/40">
-              <BrainCircuit className="h-5 w-5 text-violet-400" />
+              <BrainCircuit className="h-5 w-5 text-violet-400" aria-hidden="true" />
             </div>
             <div>
-              <h3 className="text-sm font-bold text-white">
+              <h3 id="audit-modal-title" className="text-sm font-bold text-white">
                 Commander Decision Audit — Order #{order.order_number}
               </h3>
               <p className="text-xs text-slate-400">
@@ -31,9 +45,10 @@ export default function DecisionAuditModal({ order, onClose, onApproveOrder }) {
           </div>
           <button
             onClick={onClose}
-            className="rounded-lg p-1 text-slate-400 hover:bg-slate-800 hover:text-white cursor-pointer"
+            aria-label="Close Decision Audit Modal"
+            className="rounded-lg p-1.5 text-slate-400 hover:bg-slate-800 hover:text-white cursor-pointer"
           >
-            <X className="h-4 w-4" />
+            <X className="h-4 w-4" aria-hidden="true" />
           </button>
         </div>
 
@@ -47,24 +62,34 @@ export default function DecisionAuditModal({ order, onClose, onApproveOrder }) {
           </div>
 
           <div className="space-y-2 rounded-xl border border-slate-800 bg-slate-900/70 p-3">
-            {bars.map((b) => (
-              <div key={b.label} className="text-xs">
-                <div className="mb-1 flex justify-between">
-                  <span className="text-slate-300">{b.label}</span>
-                  <span className="font-mono font-bold text-white">{b.val} / 100</span>
+            {bars.map((b) => {
+              const clamped = Math.min(100, Math.round(b.val));
+              return (
+                <div key={b.label} className="text-xs">
+                  <div className="mb-1 flex justify-between">
+                    <span className="text-slate-300">{b.label}</span>
+                    <span className="font-mono font-bold text-white">{b.val} / 100</span>
+                  </div>
+                  <div
+                    className="h-2 w-full overflow-hidden rounded-full bg-slate-800"
+                    role="progressbar"
+                    aria-label={b.label}
+                    aria-valuenow={clamped}
+                    aria-valuemin={0}
+                    aria-valuemax={100}
+                  >
+                    <div className={`h-full ${b.color}`} style={{ width: `${clamped}%` }} />
+                  </div>
                 </div>
-                <div className="h-2 w-full overflow-hidden rounded-full bg-slate-800">
-                  <div className={`h-full ${b.color}`} style={{ width: `${Math.min(100, b.val)}%` }} />
-                </div>
-              </div>
-            ))}
+              );
+            })}
           </div>
         </div>
 
         {/* Commander Plain-English Rationale */}
         <div className="mt-4 rounded-xl border border-violet-500/30 bg-violet-950/20 p-3">
           <div className="mb-1 flex items-center gap-1.5 text-xs font-bold text-violet-300">
-            <ShieldAlert className="h-3.5 w-3.5" />
+            <ShieldAlert className="h-3.5 w-3.5" aria-hidden="true" />
             Commander Agent Rationale
           </div>
           <p className="text-xs leading-relaxed text-slate-200">{order.decision_rationale}</p>
@@ -80,7 +105,7 @@ export default function DecisionAuditModal({ order, onClose, onApproveOrder }) {
               }}
               className="flex items-center gap-1.5 rounded-lg bg-emerald-500/20 border border-emerald-500/40 px-3 py-1.5 text-xs font-semibold text-emerald-300 hover:bg-emerald-500/30 cursor-pointer"
             >
-              <CheckCircle2 className="h-3.5 w-3.5" />
+              <CheckCircle2 className="h-3.5 w-3.5" aria-hidden="true" />
               Approve Dispatch
             </button>
           )}

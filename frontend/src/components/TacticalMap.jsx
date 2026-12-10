@@ -1,4 +1,4 @@
-import React, { useMemo } from 'react';
+import React, { memo, useMemo } from 'react';
 import { MapContainer, TileLayer, Marker, Popup, Polygon, Polyline } from 'react-leaflet';
 import L from 'leaflet';
 
@@ -47,7 +47,7 @@ function createVehicleIcon(vehicle) {
   });
 }
 
-export default function TacticalMap({ state }) {
+function TacticalMap({ state }) {
   const nodesMap = useMemo(() => {
     const map = {};
     (state?.nodes || []).forEach((n) => {
@@ -62,7 +62,11 @@ export default function TacticalMap({ state }) {
   const totalFleetCount = (state?.fleet || []).length;
 
   return (
-    <div className="relative h-full w-full overflow-hidden rounded-2xl border border-slate-800/90 bg-[#050811] shadow-[0_0_30px_rgba(0,0,0,0.5)]">
+    <div
+      role="region"
+      aria-label="Bengaluru Interactive Disaster Relief Map"
+      className="relative h-full w-full overflow-hidden rounded-2xl border border-slate-800/90 bg-[#050811] shadow-[0_0_30px_rgba(0,0,0,0.5)]"
+    >
       {/* Map Legend Overlay */}
       <div className="pointer-events-none absolute left-3 top-3 z-[500] flex flex-wrap gap-2.5 rounded-xl border border-slate-700/60 bg-[#090F1E]/85 px-3 py-1.5 text-[11px] backdrop-blur-md shadow-lg">
         <span className="flex items-center gap-1.5 text-sky-300 font-medium">
@@ -233,3 +237,5 @@ export default function TacticalMap({ state }) {
     </div>
   );
 }
+
+export default memo(TacticalMap);

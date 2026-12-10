@@ -2,7 +2,7 @@ from __future__ import annotations
 
 from datetime import datetime, timezone
 from enum import Enum
-from typing import Any, Dict, List, Optional
+from typing import Any, Dict, List, Literal, Optional
 from pydantic import BaseModel, Field
 from sqlalchemy import Boolean, Column, DateTime, Float, Integer, String, Text, create_engine
 from sqlalchemy.orm import declarative_base, sessionmaker
@@ -201,16 +201,21 @@ class WeatherSnapshot(BaseModel):
 
 
 class InjectEventRequest(BaseModel):
-    event_type: str  # "flash_flood_bellandur" | "bridge_collapse_orr" | "hospital_oxygen_sos" | "reset"
+    event_type: Literal[
+        "flash_flood_bellandur",
+        "bridge_collapse_orr",
+        "hospital_oxygen_sos",
+        "reset",
+    ]
 
 
 class SOSTextRequest(BaseModel):
-    message: str
+    message: str = Field(..., min_length=3, max_length=500)
 
 
 class OverrideOrderRequest(BaseModel):
-    action: str = "approve"  # "approve" | "reroute" | "cancel"
-    notes: Optional[str] = None
+    action: Literal["approve", "override", "cancel"] = "approve"
+    notes: Optional[str] = Field(default=None, max_length=300)
 
 
 # --- SQLAlchemy Persistence Models ---

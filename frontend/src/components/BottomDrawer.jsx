@@ -1,4 +1,4 @@
-import React, { useState } from 'react';
+import React, { memo, useState } from 'react';
 import {
   BarChart3,
   CheckCircle2,
@@ -32,7 +32,7 @@ const STATUS_PILL = {
   OVERRIDDEN: 'bg-rose-500/20 text-rose-300 border-rose-500/40',
 };
 
-export default function BottomDrawer({
+function BottomDrawer({
   orders,
   hubs,
   camps,
@@ -43,11 +43,18 @@ export default function BottomDrawer({
   const [tab, setTab] = useState('orders');
 
   return (
-    <section className="flex h-full flex-col overflow-hidden rounded-2xl border border-slate-800/90 bg-[#0B1120]/90 shadow-[0_0_30px_rgba(0,0,0,0.45)] backdrop-blur-md">
+    <section
+      aria-label="Operations and Telemetry Drawer"
+      className="flex h-full flex-col overflow-hidden rounded-2xl border border-slate-800/90 bg-[#0B1120]/90 shadow-[0_0_30px_rgba(0,0,0,0.45)] backdrop-blur-md"
+    >
       {/* Tabs Header */}
       <div className="flex items-center justify-between border-b border-slate-800 px-3 py-1.5">
-        <div className="flex items-center gap-1.5">
+        <div role="tablist" aria-label="Operations Drawer Views" className="flex items-center gap-1.5">
           <button
+            id="tab-orders"
+            role="tab"
+            aria-selected={tab === 'orders'}
+            aria-controls="panel-orders"
             onClick={() => setTab('orders')}
             className={`flex items-center gap-1.5 rounded-md px-2.5 py-1 text-xs font-semibold transition cursor-pointer ${
               tab === 'orders'
@@ -55,10 +62,14 @@ export default function BottomDrawer({
                 : 'text-slate-400 hover:text-slate-200'
             }`}
           >
-            <ClipboardList className="h-3.5 w-3.5" />
+            <ClipboardList className="h-3.5 w-3.5" aria-hidden="true" />
             Active Dispatches ({orders?.length || 0})
           </button>
           <button
+            id="tab-analytics"
+            role="tab"
+            aria-selected={tab === 'analytics'}
+            aria-controls="panel-analytics"
             onClick={() => setTab('analytics')}
             className={`flex items-center gap-1.5 rounded-md px-2.5 py-1 text-xs font-semibold transition cursor-pointer ${
               tab === 'analytics'
@@ -66,10 +77,14 @@ export default function BottomDrawer({
                 : 'text-slate-400 hover:text-slate-200'
             }`}
           >
-            <BarChart3 className="h-3.5 w-3.5" />
+            <BarChart3 className="h-3.5 w-3.5" aria-hidden="true" />
             Live Analytics
           </button>
           <button
+            id="tab-inventory"
+            role="tab"
+            aria-selected={tab === 'inventory'}
+            aria-controls="panel-inventory"
             onClick={() => setTab('inventory')}
             className={`flex items-center gap-1.5 rounded-md px-2.5 py-1 text-xs font-semibold transition cursor-pointer ${
               tab === 'inventory'
@@ -77,10 +92,14 @@ export default function BottomDrawer({
                 : 'text-slate-400 hover:text-slate-200'
             }`}
           >
-            <Package className="h-3.5 w-3.5" />
+            <Package className="h-3.5 w-3.5" aria-hidden="true" />
             Warehouse Inventory ({hubs?.length || 0})
           </button>
           <button
+            id="tab-camps"
+            role="tab"
+            aria-selected={tab === 'camps'}
+            aria-controls="panel-camps"
             onClick={() => setTab('camps')}
             className={`flex items-center gap-1.5 rounded-md px-2.5 py-1 text-xs font-semibold transition cursor-pointer ${
               tab === 'camps'
@@ -88,17 +107,22 @@ export default function BottomDrawer({
                 : 'text-slate-400 hover:text-slate-200'
             }`}
           >
-            <Siren className="h-3.5 w-3.5" />
+            <Siren className="h-3.5 w-3.5" aria-hidden="true" />
             Camp Triage ({camps?.length || 0})
           </button>
         </div>
-        <span className="hidden md:inline text-[11px] text-slate-500">
+        <span className="hidden md:inline text-[11px] text-slate-400">
           Human-in-the-Loop Override &amp; Decision Audit Enabled
         </span>
       </div>
 
       {/* Tab Body */}
-      <div className="flex-1 overflow-auto p-2.5">
+      <div
+        id={`panel-${tab}`}
+        role="tabpanel"
+        aria-labelledby={`tab-${tab}`}
+        className="flex-1 overflow-auto p-2.5"
+      >
         {tab === 'orders' && (
           <table className="w-full text-left text-xs">
             <thead className="sticky top-0 bg-[#0D1322] text-[10px] uppercase tracking-wider text-slate-400">
@@ -291,7 +315,14 @@ export default function BottomDrawer({
                             <span>{it.label}</span>
                             <span className="font-mono text-slate-200">{it.val} / {it.max} ({pct}%)</span>
                           </div>
-                          <div className="h-1.5 w-full overflow-hidden rounded-full bg-slate-800">
+                          <div
+                            className="h-1.5 w-full overflow-hidden rounded-full bg-slate-800"
+                            role="progressbar"
+                            aria-label={`${hub.name} ${it.label} stock`}
+                            aria-valuenow={pct}
+                            aria-valuemin={0}
+                            aria-valuemax={100}
+                          >
                             <div className={`h-full ${it.bar}`} style={{ width: `${pct}%` }} />
                           </div>
                         </div>
@@ -346,3 +377,5 @@ export default function BottomDrawer({
     </section>
   );
 }
+
+export default memo(BottomDrawer);
