@@ -68,7 +68,7 @@ function TacticalMap({ state }) {
       className="relative h-full w-full overflow-hidden rounded-2xl border border-slate-800/90 bg-[#050811] shadow-[0_0_30px_rgba(0,0,0,0.5)]"
     >
       {/* Map Legend Overlay */}
-      <div className="pointer-events-none absolute left-3 top-3 z-[500] flex flex-wrap gap-2.5 rounded-xl border border-slate-700/60 bg-[#090F1E]/85 px-3 py-1.5 text-[11px] backdrop-blur-md shadow-lg">
+      <div className="pointer-events-none absolute left-14 top-3 z-[500] flex flex-wrap gap-2.5 rounded-xl border border-slate-700/60 bg-[#090F1E]/85 px-3 py-1.5 text-[11px] backdrop-blur-md shadow-lg">
         <span className="flex items-center gap-1.5 text-sky-300 font-medium">
           <span className="h-2.5 w-2.5 rounded-sm bg-sky-500 border border-sky-300 shadow-[0_0_8px_#38BDF8]" /> Hub
         </span>
@@ -100,8 +100,8 @@ function TacticalMap({ state }) {
         zoomControl={true}
       >
         <TileLayer
-          attribution="&copy; OpenStreetMap &copy; CARTO"
-          url="https://{s}.basemaps.cartocdn.com/dark_all/{z}/{x}/{y}{r}.png"
+          attribution="&copy; OpenStreetMap contributors"
+          url="https://tile.openstreetmap.org/{z}/{x}/{y}.png"
         />
 
         {/* Road Network Edges */}
