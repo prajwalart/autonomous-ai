@@ -45,7 +45,7 @@ function AgentFeed({ feed, sparklineData, onBroadcastSOS }) {
   return (
     <aside
       aria-label="Multi-Agent Neural Feed and Field SOS Dispatch"
-      className="flex h-full flex-col overflow-hidden rounded-2xl border border-slate-800/90 bg-[#0B1120]/90 shadow-[0_0_30px_rgba(0,0,0,0.45)] backdrop-blur-md"
+      className="flex h-full flex-col overflow-hidden rounded-xl border border-slate-800 bg-[#0F1623]"
     >
       {/* Header */}
       <div className="flex items-center justify-between border-b border-slate-800 px-3 py-2">

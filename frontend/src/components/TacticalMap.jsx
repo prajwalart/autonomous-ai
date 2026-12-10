@@ -65,7 +65,7 @@ function TacticalMap({ state }) {
     <div
       role="region"
       aria-label="Bengaluru Interactive Disaster Relief Map"
-      className="relative h-full w-full overflow-hidden rounded-2xl border border-slate-800/90 bg-[#050811] shadow-[0_0_30px_rgba(0,0,0,0.5)]"
+      className="relative h-full w-full overflow-hidden rounded-xl border border-slate-800 bg-[#090D16]"
     >
       {/* Map Legend Overlay */}
       <div className="pointer-events-none absolute left-14 top-3 z-[500] flex flex-wrap gap-2.5 rounded-xl border border-slate-700/60 bg-[#090F1E]/85 px-3 py-1.5 text-[11px] backdrop-blur-md shadow-lg">

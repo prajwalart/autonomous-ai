@@ -77,13 +77,13 @@ function TopControlBar({
   return (
     <header
       aria-label="AEGIS-FLOW Mission Control Header"
-      className="relative z-[600] shrink-0 border-b border-cyan-500/20 bg-[#0A101E]/95 px-3.5 py-2 backdrop-blur-xl shadow-[0_4px_24px_rgba(0,0,0,0.4)]"
+      className="relative z-[600] shrink-0 border-b border-slate-800 bg-[#0F1623] px-4 py-2.5"
     >
       <div className="flex flex-wrap items-center justify-between gap-2">
         {/* Brand + Live Weather + Connection */}
         <div className="flex items-center gap-2.5">
-          <div className="flex h-8 w-8 items-center justify-center rounded-lg bg-cyan-500/15 border border-cyan-500/40 shadow-[0_0_15px_rgba(6,182,212,0.2)]">
-            <ShieldAlert className="h-4 w-4 text-cyan-400" />
+          <div className="flex h-8 w-8 items-center justify-center rounded-lg bg-sky-500/10 border border-sky-500/30">
+            <ShieldAlert className="h-4 w-4 text-sky-400" />
           </div>
           <div>
             <div className="flex items-center gap-1.5">
@@ -132,13 +132,13 @@ function TopControlBar({
               aria-expanded={showImpactBreakdown}
               aria-controls="impact-breakdown-popover"
               aria-label="Toggle AI versus Manual Dispatch Impact Breakdown"
-              className="flex items-center gap-2 rounded-lg border border-violet-500/45 bg-gradient-to-r from-violet-500/15 to-cyan-500/15 px-2.5 py-1 text-left transition hover:border-violet-400/70 cursor-pointer"
+              className="flex items-center gap-2 rounded-lg border border-emerald-500/30 bg-emerald-500/10 px-2.5 py-1 text-left transition hover:border-emerald-400/50 cursor-pointer"
               title="Click for AI vs Manual Dispatch breakdown"
             >
-              <Zap className="h-3.5 w-3.5 text-violet-300 shrink-0" />
+              <Zap className="h-3.5 w-3.5 text-emerald-400 shrink-0" />
               <div className="flex items-center gap-2">
                 <div>
-                  <div className="text-[9px] uppercase tracking-wider text-violet-300 leading-none">
+                  <div className="text-[9px] uppercase tracking-wider text-emerald-300/90 leading-none">
                     AI vs Manual Saved
                   </div>
                   <div className="text-xs font-bold text-white mt-0.5 leading-none">
@@ -146,7 +146,7 @@ function TopControlBar({
                     <span className="text-emerald-300">{kpi?.stockouts_prevented ?? 2} Stockouts Prevented</span>
                   </div>
                 </div>
-                <Info className="h-3.5 w-3.5 text-violet-300/80" />
+                <Info className="h-3.5 w-3.5 text-emerald-300/80" />
               </div>
             </button>
 
