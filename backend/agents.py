@@ -1,7 +1,9 @@
 from __future__ import annotations
 
 import json
+import logging
 import os
+import re
 import uuid
 from datetime import datetime, timezone
 from typing import Any, Dict, List, Optional, Tuple
@@ -22,6 +24,9 @@ from models import (
     VehicleType,
 )
 from graph_engine import GraphEngine
+
+
+logger = logging.getLogger("aegis_flow.agents")
 
 
 def now_iso() -> str:
@@ -55,7 +60,8 @@ class MultiAgentOrchestrator:
             )
             if response and response.text:
                 return json.loads(response.text)
-        except Exception:
+        except Exception as exc:
+            logger.warning("Gemini API call failed, using deterministic fallback: %s", exc)
             return None
         return None
 
@@ -77,7 +83,6 @@ class MultiAgentOrchestrator:
             ("jayanagar", "Jayanagar SOS Sector", 12.9250, 77.5938, "N24", "sos", 80.0),
         ]
 
-        import re
         nums = [int(n) for n in re.findall(r"\b(\d+)\b", message)]
         pop = next((n for n in nums if 50 <= n <= 5000), 320)
 

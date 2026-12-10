@@ -4,6 +4,12 @@ import TacticalMap from './components/TacticalMap.jsx';
 import AgentFeed from './components/AgentFeed.jsx';
 import BottomDrawer from './components/BottomDrawer.jsx';
 import DecisionAuditModal from './components/DecisionAuditModal.jsx';
+import {
+  applyLocalEvent,
+  applyLocalSOS,
+  createInitialLocalState,
+  stepLocalState,
+} from './utils/localSimFallback.js';
 
 const API_BASE = import.meta.env.VITE_API_URL || '';
 
@@ -22,6 +28,7 @@ function computeAvgCampResilience(camps) {
 export default function App() {
   const [state, setState] = useState(null);
   const [wsConnected, setWsConnected] = useState(false);
+  const [edgeMode, setEdgeMode] = useState(false);
   const [injecting, setInjecting] = useState(false);
   const [auditOrder, setAuditOrder] = useState(null);
   const [sparkline, setSparkline] = useState([]);
@@ -46,19 +53,48 @@ export default function App() {
     ]);
   }, []);
 
-  // Initial HTTP fetch fallback
+  // Initial HTTP fetch with seamless Edge Simulation fallback (for standalone Vercel)
   useEffect(() => {
+    let active = true;
     fetch(`${API_BASE}/api/state`)
-      .then((r) => r.json())
+      .then((r) => {
+        if (!r.ok) throw new Error('Backend unavailable');
+        return r.json();
+      })
       .then((data) => {
+        if (!active) return;
         setState(data);
         pushTelemetry(data);
       })
-      .catch((err) => console.error('Initial state fetch failed:', err));
+      .catch(() => {
+        if (!active) return;
+        const initial = createInitialLocalState();
+        setEdgeMode(true);
+        setState(initial);
+        pushTelemetry(initial);
+      });
+    return () => {
+      active = false;
+    };
   }, [pushTelemetry]);
 
-  // Live WebSocket stream
+  // Client-side 2s simulation loop when running in Edge Simulation mode
   useEffect(() => {
+    if (!edgeMode) return;
+    const id = setInterval(() => {
+      setState((prev) => {
+        if (!prev) return prev;
+        const next = stepLocalState(prev);
+        pushTelemetry(next);
+        return next;
+      });
+    }, 2000);
+    return () => clearInterval(id);
+  }, [edgeMode, pushTelemetry]);
+
+  // Live WebSocket stream (only when backend is active)
+  useEffect(() => {
+    if (edgeMode) return;
     let reconnectTimer = null;
     let unmounted = false;
 
@@ -81,15 +117,15 @@ export default function App() {
             setState(msg.state);
             pushTelemetry(msg.state);
           }
-        } catch (e) {
-          console.error('WS parse error', e);
+        } catch {
+          // Ignore malformed frame
         }
       };
 
       ws.onclose = () => {
         if (!unmounted) {
           setWsConnected(false);
-          reconnectTimer = setTimeout(connect, 2000);
+          reconnectTimer = setTimeout(connect, 4000);
         }
       };
 
@@ -104,46 +140,86 @@ export default function App() {
       if (reconnectTimer) clearTimeout(reconnectTimer);
       if (wsRef.current) wsRef.current.close();
     };
-  }, [pushTelemetry]);
+  }, [edgeMode, pushTelemetry]);
 
-  const handleInjectEvent = useCallback(async (eventType) => {
-    setInjecting(true);
-    try {
-      await fetch(`${API_BASE}/api/inject-event`, {
-        method: 'POST',
-        headers: { 'Content-Type': 'application/json' },
-        body: JSON.stringify({ event_type: eventType }),
-      });
-    } catch (err) {
-      console.error('Inject event error:', err);
-    } finally {
-      setInjecting(false);
-    }
-  }, []);
+  const handleInjectEvent = useCallback(
+    async (eventType) => {
+      setInjecting(true);
+      if (edgeMode) {
+        setState((prev) => {
+          const next = applyLocalEvent(prev || createInitialLocalState(), eventType);
+          pushTelemetry(next);
+          return next;
+        });
+        setInjecting(false);
+        return;
+      }
+      try {
+        await fetch(`${API_BASE}/api/inject-event`, {
+          method: 'POST',
+          headers: { 'Content-Type': 'application/json' },
+          body: JSON.stringify({ event_type: eventType }),
+        });
+      } catch {
+        setEdgeMode(true);
+      } finally {
+        setInjecting(false);
+      }
+    },
+    [edgeMode, pushTelemetry]
+  );
 
-  const handleApproveOrder = useCallback(async (orderId, action) => {
-    try {
-      await fetch(`${API_BASE}/api/approve-order/${orderId}`, {
-        method: 'POST',
-        headers: { 'Content-Type': 'application/json' },
-        body: JSON.stringify({ action }),
-      });
-    } catch (err) {
-      console.error('Order override error:', err);
-    }
-  }, []);
+  const handleApproveOrder = useCallback(
+    async (orderId, action) => {
+      if (edgeMode) {
+        setState((prev) => {
+          if (!prev) return prev;
+          const next = structuredClone(prev);
+          const ord = next.orders.find((o) => o.id === orderId);
+          if (ord) {
+            ord.human_approved = action === 'approve';
+            ord.requires_human_approval = false;
+            ord.status = action === 'approve' ? 'IN_TRANSIT' : 'OVERRIDDEN';
+          }
+          return next;
+        });
+        return;
+      }
+      try {
+        await fetch(`${API_BASE}/api/approve-order/${orderId}`, {
+          method: 'POST',
+          headers: { 'Content-Type': 'application/json' },
+          body: JSON.stringify({ action }),
+        });
+      } catch {
+        // Ignore transient error
+      }
+    },
+    [edgeMode]
+  );
 
-  const handleBroadcastSOS = useCallback(async (message) => {
-    try {
-      await fetch(`${API_BASE}/api/sos-text`, {
-        method: 'POST',
-        headers: { 'Content-Type': 'application/json' },
-        body: JSON.stringify({ message }),
-      });
-    } catch (err) {
-      console.error('SOS broadcast error:', err);
-    }
-  }, []);
+  const handleBroadcastSOS = useCallback(
+    async (message) => {
+      if (edgeMode) {
+        setState((prev) => {
+          const next = applyLocalSOS(prev || createInitialLocalState(), message);
+          pushTelemetry(next);
+          return next;
+        });
+        return;
+      }
+      try {
+        await fetch(`${API_BASE}/api/sos-text`, {
+          method: 'POST',
+          headers: { 'Content-Type': 'application/json' },
+          body: JSON.stringify({ message }),
+        });
+      } catch {
+        setEdgeMode(true);
+      }
+    },
+    [edgeMode, pushTelemetry]
+  );
 
   // 45-Second Hands-Free Demo Auto-Play Mode
   useEffect(() => {
@@ -187,7 +263,7 @@ export default function App() {
       <TopControlBar
         kpi={state?.kpi}
         weather={state?.weather}
-        wsConnected={wsConnected}
+        wsConnected={wsConnected || edgeMode}
         onInjectEvent={handleInjectEvent}
         injecting={injecting}
         demoAutoPlay={demoAutoPlay}

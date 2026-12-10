@@ -78,6 +78,29 @@ def test_triage_equity_scoring():
     assert all(0 <= c.urgency_score <= 100 for c in ranked)
 
 
+def test_knapsack_allocation_respects_capacity_and_reserves():
+    nodes, edges = build_road_network()
+    engine = GraphEngine(nodes, edges)
+    hub = build_seed_hubs()[0]
+    camp = build_seed_camps()[0]
+    fleet = build_seed_fleet()
+    drone = next(v for v in fleet if v.vehicle_type == VehicleType.MEDICAL_DRONE)
+    truck = next(v for v in fleet if v.vehicle_type == VehicleType.HEAVY_TRUCK)
+
+    drone_cargo = engine.allocate_cargo_knapsack(camp, hub, drone)
+    assert drone_cargo.oxygen * 4 + drone_cargo.medical_kits * 2 <= drone.capacity_units
+    assert drone_cargo.water == 0  # Drones prioritize O2 & med-kits
+
+    truck_cargo = engine.allocate_cargo_knapsack(camp, hub, truck)
+    total_weight = (
+        truck_cargo.water
+        + truck_cargo.rations
+        + truck_cargo.medical_kits * 2
+        + truck_cargo.oxygen * 4
+    )
+    assert 0 < total_weight <= truck.capacity_units
+
+
 def test_api_end_to_end_lifecycle():
     with TestClient(app) as client:
         # 1. Health check

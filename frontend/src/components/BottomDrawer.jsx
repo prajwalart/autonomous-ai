@@ -124,16 +124,16 @@ function BottomDrawer({
         className="flex-1 overflow-auto p-2.5"
       >
         {tab === 'orders' && (
-          <table className="w-full text-left text-xs">
+          <table aria-label="Active Emergency Dispatches" className="w-full text-left text-xs">
             <thead className="sticky top-0 bg-[#0D1322] text-[10px] uppercase tracking-wider text-slate-400">
               <tr className="border-b border-slate-800">
-                <th className="py-1.5 px-2">Order</th>
-                <th className="py-1.5 px-2">Route (Hub → Camp)</th>
-                <th className="py-1.5 px-2">Vehicle</th>
-                <th className="py-1.5 px-2">Cargo</th>
-                <th className="py-1.5 px-2">ETA</th>
-                <th className="py-1.5 px-2">Status</th>
-                <th className="py-1.5 px-2 text-right">Actions</th>
+                <th scope="col" className="py-1.5 px-2">Order</th>
+                <th scope="col" className="py-1.5 px-2">Route (Hub → Camp)</th>
+                <th scope="col" className="py-1.5 px-2">Vehicle</th>
+                <th scope="col" className="py-1.5 px-2">Cargo</th>
+                <th scope="col" className="py-1.5 px-2">ETA</th>
+                <th scope="col" className="py-1.5 px-2">Status</th>
+                <th scope="col" className="py-1.5 px-2 text-right">Actions</th>
               </tr>
             </thead>
             <tbody className="divide-y divide-slate-800/60">
