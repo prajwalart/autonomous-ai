@@ -18,6 +18,18 @@ During severe monsoons, flash floods, and infrastructure collapses, relief logis
 
 ## 2. 5-Agent Collaboration Workflow & Architecture
 
+```mermaid
+flowchart LR
+    W["Open-Meteo + Hazard Polygons"] --> S["Sentinel Agent (Hazard Monitor)"]
+    SOS["Field Responder SOS (/api/sos-text)"] --> T["Triage Agent (Equity Scoring & NLP)"]
+    H["6 Regional Supply Hubs"] --> I["Inventory Agent (Stock & Reserves)"]
+    S --> R["Route & Fleet Agent (NetworkX + Knapsack)"]
+    T --> R
+    I --> C["Commander Agent (Conflict Resolution & HITL)"]
+    R --> C
+    C --> UI["Tactical Dark UI (/ws/live)"]
+```
+
 All 5 specialized agents operate on a shared `EmergencyState` and broadcast structured reasoning over WebSockets (`/ws/live`):
 
 1. **Sentinel Agent (Hazard & Telemetry Monitor)**
@@ -80,4 +92,15 @@ Open **http://127.0.0.1:5173** in your browser.
 - `POST /api/inject-event` — Trigger `flash_flood_bellandur`, `bridge_collapse_orr`, `hospital_oxygen_sos`, or `reset`.
 - `POST /api/sos-text` — Ingest free-text field responder SOS and trigger live multi-agent dispatch.
 - `POST /api/approve-order/{order_id}` — Human-in-the-Loop approve or override dispatch order.
-- `WS /ws/live` — Real-time 2-second simulation & agent reasoning stream.
+---
+
+## 6. Automated Verification & Tests
+Run the backend unit and API integration test suite:
+```bash
+backend\.venv\Scripts\pytest.exe backend/tests -v
+```
+
+Build the frontend production bundle:
+```bash
+npm run build --prefix frontend
+```
